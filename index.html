@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizPulse - Interactive Online Quiz Application</title>
+    <meta name="description" content="A modern, responsive, and feature-rich online quiz application featuring subject categories, live timer, question navigation palette, instant validation, and comprehensive result summary with certificates.">
+    
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- App Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+    <!-- Background Gradient Ambient Glows -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <!-- Canvas for Confetti Celebration -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- App Navigation Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand" onclick="navigateToHome()">
+                <div class="brand-icon">⚡</div>
+                <div class="brand-text">
+                    <h1>QuizPulse</h1>
+                    <span class="brand-subtitle">Smart Assessment Platform</span>
+                </div>
+            </div>
+
+            <!-- Active Quiz Header Center Status (visible during quiz) -->
+            <div class="quiz-header-status" id="quizHeaderStatus" style="display: none;">
+                <div class="category-pill" id="headerCategoryPill">
+                    <span id="headerCategoryIcon">🌐</span>
+                    <span id="headerCategoryName">Web Technology</span>
+                </div>
+                <div class="header-timer-pill" id="headerTimerPill">
+                    <span class="timer-icon">⏱️</span>
+                    <span class="timer-text" id="headerTimerText">00:30</span>
+                </div>
+            </div>
+
+            <!-- Top Right Utilities -->
+            <div class="header-actions">
+                <button class="icon-btn" id="soundToggleBtn" title="Toggle Audio Feedback" aria-label="Toggle Sound">
+                    <span id="soundIcon">🔊</span>
+                </button>
+                <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+                    <span id="fullscreenIcon">⛶</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="app-main">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: CATEGORY SELECTION & QUIZ SETUP    -->
+        <!-- ========================================== -->
+        <section class="view-section active" id="viewCategory">
+            <div class="hero-card">
+                <div class="hero-badge">🎓 Interactive Quiz & Assessment</div>
+                <h2 class="hero-title">Test Your Mastery Across Core Domains</h2>
+                <p class="hero-desc">Choose a subject, configure your preferred exam parameters, challenge the timer, and receive instant in-depth feedback with performance analytics.</p>
+                
+                <div class="hero-stats">
+                    <div class="hero-stat-item">
+                        <span class="hero-stat-number" id="statTotalSubjects">5</span>
+                        <span class="hero-stat-label">Subjects</span>
+                    </div>
+                    <div class="hero-stat-separator"></div>
+                    <div class="hero-stat-item">
+                        <span class="hero-stat-number" id="statTotalQuestions">50+</span>
+                        <span class="hero-stat-label">Questions</span>
+                    </div>
+                    <div class="hero-stat-separator"></div>
+                    <div class="hero-stat-item">
+                        <span class="hero-stat-number" id="statCompletedQuizzes">0</span>
+                        <span class="hero-stat-label">Attempts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Setup Grid: Left Categories, Right Configuration -->
+            <div class="setup-grid">
+                
+                <!-- Left: Category Cards List -->
+                <div class="category-selection-pane">
+                    <div class="section-heading">
+                        <h3>1. Select Subject / Category</h3>
+                        <span class="badge-subtle">Click to pick</span>
+                    </div>
+
+                    <div class="category-cards-grid" id="categoryCardsGrid">
+                        <!-- Rendered dynamically by script.js -->
+                    </div>
+                </div>
+
+                <!-- Right: Quiz Configuration & Start -->
+                <div class="quiz-config-pane">
+                    <div class="section-heading">
+                        <h3>2. Quiz Settings</h3>
+                        <span class="badge-subtle">Customize</span>
+                    </div>
+
+                    <div class="config-card">
+                        <!-- Student Name Input -->
+                        <div class="form-group">
+                            <label for="studentNameInput">Student Name (for Certificate & Scorecard)</label>
+                            <input type="text" id="studentNameInput" class="custom-input" placeholder="Enter your full name" maxlength="40">
+                        </div>
+
+                        <!-- Question Quantity -->
+                        <div class="form-group">
+                            <label>Number of Questions</label>
+                            <div class="radio-pill-group" id="questionCountGroup">
+                                <label class="radio-pill">
+                                    <input type="radio" name="questionCount" value="5">
+                                    <span>5 Questions (Quick)</span>
+                                </label>
+                                <label class="radio-pill">
+                                    <input type="radio" name="questionCount" value="10" checked>
+                                    <span>10 Questions (Standard)</span>
+                                </label>
+                                <label class="radio-pill">
+                                    <input type="radio" name="questionCount" value="all">
+                                    <span>All Available</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Mode: Exam vs Practice -->
+                        <div class="form-group">
+                            <label>Quiz Mode</label>
+                            <div class="mode-cards-grid">
+                                <label class="mode-card active" data-mode="exam">
+                                    <input type="radio" name="quizMode" value="exam" checked>
+                                    <div class="mode-icon">📝</div>
+                                    <div class="mode-info">
+                                        <div class="mode-name">Standard Exam Mode</div>
+                                        <div class="mode-sub">Navigate freely, flag questions, full score & breakdown at the end.</div>
+                                    </div>
+                                </label>
+                                <label class="mode-card" data-mode="practice">
+                                    <input type="radio" name="quizMode" value="practice">
+                                    <div class="mode-icon">💡</div>
+                                    <div class="mode-info">
+                                        <div class="mode-name">Interactive Practice</div>
+                                        <div class="mode-sub">Instant correct/wrong answer feedback and detailed explanation upon clicking.</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Timer Setting -->
+                        <div class="form-group">
+                            <label>Timer Configuration</label>
+                            <div class="timer-options-grid">
+                                <label class="timer-chip active" data-timer="30">
+                                    <input type="radio" name="timerOption" value="30" checked>
+                                    <span class="chip-title">⏱️ 30s / Question</span>
+                                    <span class="chip-desc">Auto-submits on timeout</span>
+                                </label>
+                                <label class="timer-chip" data-timer="60">
+                                    <input type="radio" name="timerOption" value="60">
+                                    <span class="chip-title">⏱️ 60s / Question</span>
+                                    <span class="chip-desc">More thinking time</span>
+                                </label>
+                                <label class="timer-chip" data-timer="none">
+                                    <input type="radio" name="timerOption" value="none">
+                                    <span class="chip-title">♾️ No Timer</span>
+                                    <span class="chip-desc">Self-paced relaxed</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Start Button -->
+                        <button class="btn btn-primary btn-start" id="startQuizBtn">
+                            <span>Launch Quiz</span>
+                            <span class="btn-arrow">→</span>
+                        </button>
+                    </div>
+
+                    <!-- Past History / High Scores Card -->
+                    <div class="history-card">
+                        <div class="history-header">
+                            <h4>🏆 Recent Quiz Attempts</h4>
+                            <button class="btn-text-sm" id="clearHistoryBtn" onclick="clearQuizHistory()">Clear</button>
+                        </div>
+                        <div class="history-list" id="historyList">
+                            <p class="empty-state-text">No previous attempts yet. Take a quiz to see your track record!</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: ACTIVE QUIZ PLAYGROUND             -->
+        <!-- ========================================== -->
+        <section class="view-section" id="viewQuiz">
+            
+            <!-- Quiz Progress and Info Bar -->
+            <div class="quiz-top-bar">
+                <div class="quiz-progress-info">
+                    <div class="progress-labels">
+                        <span class="question-counter">Question <strong id="currentQIndexLabel">1</strong> of <span id="totalQCountLabel">10</span></span>
+                        <span class="progress-percent" id="progressPercentLabel">10%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar" id="quizProgressBar" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Timer & Flag pill -->
+                <div class="quiz-top-controls">
+                    <div class="timer-badge" id="quizTimerBadge">
+                        <svg class="timer-ring" width="36" height="36" viewBox="0 0 36 36">
+                            <path class="timer-ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="timer-ring-path" id="timerRingPath" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <span class="timer-digits" id="quizTimerDigits">30s</span>
+                    </div>
+
+                    <button class="btn-flag-toggle" id="flagCurrentQBtn" title="Flag this question to review later">
+                        <span class="flag-icon">🚩</span>
+                        <span class="flag-text">Bookmark</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Main Workspace: Question Area (Left) + Palette (Right) -->
+            <div class="quiz-workspace">
+                
+                <!-- Left/Center Question Card -->
+                <div class="question-container">
+                    <div class="question-card" id="questionCard">
+                        
+                        <!-- Question Header Meta -->
+                        <div class="q-meta-row">
+                            <span class="q-badge-difficulty" id="qDifficultyBadge">Medium</span>
+                            <span class="q-badge-category" id="qCategoryBadge">Web Technology</span>
+                            <span class="q-bookmark-status" id="qBookmarkIndicator" style="display:none;">🚩 Bookmarked</span>
+                        </div>
+
+                        <!-- Question Text -->
+                        <div class="q-text" id="qText">Loading question content...</div>
+
+                        <!-- Options Container -->
+                        <div class="options-container" id="optionsContainer">
+                            <!-- Generated dynamically via script.js -->
+                        </div>
+
+                        <!-- Instant Feedback Banner (Practice Mode) -->
+                        <div class="instant-feedback-box" id="instantFeedbackBox" style="display: none;">
+                            <div class="feedback-status" id="feedbackStatus">
+                                <span class="feedback-icon" id="feedbackIcon">✅</span>
+                                <span class="feedback-title" id="feedbackTitle">Correct Answer!</span>
+                            </div>
+                            <div class="feedback-explanation" id="feedbackExplanation">
+                                Detailed explanation text will appear here.
+                            </div>
+                        </div>
+
+                        <!-- Keyboard Shortcut Hint -->
+                        <div class="shortcut-tip">
+                            <span>💡 Tip: Press keys <kbd>1</kbd>-<kbd>4</kbd> or <kbd>A</kbd>-<kbd>D</kbd> to pick an answer, <kbd>←</kbd> / <kbd>→</kbd> to navigate, and <kbd>F</kbd> to bookmark.</span>
+                        </div>
+                    </div>
+
+                    <!-- Question Navigation Bar -->
+                    <div class="quiz-nav-toolbar">
+                        <button class="btn btn-secondary" id="btnPrevQ">
+                            <span>← Previous</span>
+                        </button>
+                        
+                        <div class="nav-center-actions">
+                            <button class="btn btn-ghost" id="btnClearChoice" title="Clear current selection">
+                                <span>Clear Choice</span>
+                            </button>
+                        </div>
+
+                        <div class="nav-right-actions">
+                            <button class="btn btn-primary" id="btnNextQ">
+                                <span>Next →</span>
+                            </button>
+                            <button class="btn btn-accent" id="btnSubmitQuiz">
+                                <span>Finish Quiz</span>
+                                <span class="submit-icon">✓</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Question Palette / Drawer -->
+                <aside class="quiz-palette-sidebar">
+                    <div class="palette-card">
+                        <div class="palette-header">
+                            <h4>Question Palette</h4>
+                            <span class="palette-summary" id="paletteAnsweredCount">0/10 Answered</span>
+                        </div>
+
+                        <!-- Palette Grid (1..N) -->
+                        <div class="palette-grid" id="paletteGrid">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Palette Legend -->
+                        <div class="palette-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot dot-answered"></span>
+                                <span>Answered</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot dot-current"></span>
+                                <span>Current</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot dot-flagged"></span>
+                                <span>Flagged</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot dot-unanswered"></span>
+                                <span>Unanswered</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Summary Counts -->
+                        <div class="palette-stats-summary">
+                            <div class="palette-stat">
+                                <strong id="statCountAnswered">0</strong>
+                                <span>Answered</span>
+                            </div>
+                            <div class="palette-stat">
+                                <strong id="statCountFlagged">0</strong>
+                                <span>Flagged</span>
+                            </div>
+                            <div class="palette-stat">
+                                <strong id="statCountRemaining">10</strong>
+                                <span>Remaining</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Submit Button in Sidebar -->
+                        <button class="btn btn-outline-submit" id="sidebarSubmitBtn">
+                            Submit Examination
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: RESULT SUMMARY & SCORECARD         -->
+        <!-- ========================================== -->
+        <section class="view-section" id="viewResult">
+            
+            <div class="result-printable-area" id="printableScorecard">
+                
+                <!-- Result Hero Card -->
+                <div class="result-hero-card">
+                    <div class="result-celebration-badge" id="resultGradeBadge">🏆 Outstanding Achievement!</div>
+                    <h2 class="result-title" id="resultGreetTitle">Quiz Completed Successfully</h2>
+                    <p class="result-subtitle" id="resultSubtitle">Here is your comprehensive score breakdown and answer review.</p>
+
+                    <!-- Score Radial Gauge / Visual Counter -->
+                    <div class="score-display-wrapper">
+                        <div class="score-gauge">
+                            <svg viewBox="0 0 160 160" class="score-svg">
+                                <circle class="score-circle-bg" cx="80" cy="80" r="70" />
+                                <circle class="score-circle-fill" id="scoreCircleFill" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440" />
+                            </svg>
+                            <div class="score-inner-text">
+                                <span class="score-percentage" id="resultPercentage">80%</span>
+                                <span class="score-fraction" id="resultFraction">8 / 10 Correct</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Evaluation Tag -->
+                    <div class="performance-tag" id="performanceTag">
+                        <span class="performance-icon" id="perfIcon">🌟</span>
+                        <span class="performance-desc" id="perfDesc">Mastery Level: Advanced. Exceptional understanding!</span>
+                    </div>
+
+                    <!-- Key Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card metric-correct">
+                            <div class="metric-icon">✅</div>
+                            <div class="metric-val" id="metricCorrect">8</div>
+                            <div class="metric-label">Correct Answers</div>
+                        </div>
+                        <div class="metric-card metric-wrong">
+                            <div class="metric-icon">❌</div>
+                            <div class="metric-val" id="metricWrong">1</div>
+                            <div class="metric-label">Incorrect Answers</div>
+                        </div>
+                        <div class="metric-card metric-skipped">
+                            <div class="metric-icon">⏭️</div>
+                            <div class="metric-val" id="metricSkipped">1</div>
+                            <div class="metric-label">Skipped / Unanswered</div>
+                        </div>
+                        <div class="metric-card metric-time">
+                            <div class="metric-icon">⏱️</div>
+                            <div class="metric-val" id="metricTime">02:45</div>
+                            <div class="metric-label">Total Time Taken</div>
+                        </div>
+                        <div class="metric-card metric-accuracy">
+                            <div class="metric-icon">🎯</div>
+                            <div class="metric-val" id="metricAccuracy">80%</div>
+                            <div class="metric-label">Accuracy Rate</div>
+                        </div>
+                        <div class="metric-card metric-category">
+                            <div class="metric-icon">📚</div>
+                            <div class="metric-val" id="metricCategoryName">Web Tech</div>
+                            <div class="metric-label">Subject Tested</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions Toolbar -->
+                <div class="result-actions-toolbar no-print">
+                    <button class="btn btn-secondary" onclick="retakeCurrentQuiz()">
+                        <span>🔄 Retake Quiz</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="navigateToHome()">
+                        <span>🏠 Choose Another Subject</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="printScorecard()">
+                        <span>🖨️ Print / Save Certificate</span>
+                    </button>
+                </div>
+
+                <!-- Detailed Question Review Section -->
+                <div class="review-section">
+                    <div class="review-header">
+                        <h3>Detailed Question Review & Explanations</h3>
+                        
+                        <!-- Filter Tabs -->
+                        <div class="filter-tabs no-print">
+                            <button class="filter-btn active" data-filter="all" onclick="filterReviewQuestions('all')">All (<span id="countFilterAll">0</span>)</button>
+                            <button class="filter-btn" data-filter="correct" onclick="filterReviewQuestions('correct')">Correct (<span id="countFilterCorrect">0</span>)</button>
+                            <button class="filter-btn" data-filter="incorrect" onclick="filterReviewQuestions('incorrect')">Incorrect (<span id="countFilterIncorrect">0</span>)</button>
+                            <button class="filter-btn" data-filter="skipped" onclick="filterReviewQuestions('skipped')">Skipped (<span id="countFilterSkipped">0</span>)</button>
+                        </div>
+                    </div>
+
+                    <!-- Review Cards Container -->
+                    <div class="review-list" id="reviewList">
+                        <!-- Rendered by script.js -->
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CONFIRMATION BEFORE SUBMISSION      -->
+    <!-- ========================================== -->
+    <div class="modal-backdrop" id="submitConfirmModal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon">⚠️</div>
+                <h3 class="modal-title">Ready to Submit Quiz?</h3>
+            </div>
+            
+            <div class="modal-body">
+                <p>Please review your quiz completion status before finalizing:</p>
+                <div class="modal-summary-box">
+                    <div class="summary-line">
+                        <span>Total Questions:</span>
+                        <strong id="modalTotalQ">10</strong>
+                    </div>
+                    <div class="summary-line">
+                        <span>Answered:</span>
+                        <strong class="text-green" id="modalAnsweredQ">8</strong>
+                    </div>
+                    <div class="summary-line">
+                        <span>Bookmarked for Review:</span>
+                        <strong class="text-amber" id="modalFlaggedQ">1</strong>
+                    </div>
+                    <div class="summary-line">
+                        <span>Unanswered / Skipped:</span>
+                        <strong class="text-red" id="modalUnansweredQ">2</strong>
+                    </div>
+                </div>
+                <p class="modal-warning" id="modalUnansweredWarning" style="display: none;">
+                    ⚠️ You have unanswered questions! Once submitted, you cannot change your responses.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSubmitModal()">Return to Quiz</button>
+                <button class="btn btn-accent" onclick="confirmFinalSubmit()">Yes, Submit Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
